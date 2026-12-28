@@ -55,7 +55,9 @@ const zhTW: Messages = {
 		buttons: { addPathRule: '新增路徑規則', addImageVariable: '新增圖片變數', deleteRule: '刪除規則', refresh: '重新整理', copySnapshot: '複製快照', randomBackgroundImageValue: '隨機選擇圖片變數', reset: '還原預設值', resetAll: '全部重置' },
 		tooltips: {
 			clickToCopy: (value) => `按一下即可複製：${value}`,
-				resourceVariableEnabled: '啟用或停用發布此圖片變數', ruleDisabled: '規則已停用', randomScope: '隨機背景圖片參與範圍：僅亮色/僅暗色時，只在對應外觀模式下參與隨機', randomScopeAll: '全部模式', randomScopeLightOnly: '僅亮色', randomScopeDarkOnly: '僅暗色', randomScopeNone: '不參與隨機', setCssVariableName: '請設定 CSS 變數名稱', variableNameInvalid: '變數名稱無效', setVaultImagePath: '請設定庫內圖片路徑', imageFileNotFound: '找不到圖片檔案', notAnImageFile: '不是圖片檔案', variableNotPublished: '變數尚未發布（請檢查模組開關）',
+				imageGuide: '開啟「管理圖片變數」，點選「新增圖片變數」並選擇圖片，再點骰子旁的圖片圖示，設為目前背景。',
+			setBackground: '設為目前模式的背景', currentBackground: '目前背景',
+			resourceVariableEnabled: '啟用或停用發布此圖片變數', ruleDisabled: '規則已停用', randomScope: '隨機背景圖片參與範圍：僅亮色/僅暗色時，只在對應外觀模式下參與隨機', randomScopeAll: '全部模式', randomScopeLightOnly: '僅亮色', randomScopeDarkOnly: '僅暗色', randomScopeNone: '不參與隨機', setCssVariableName: '請設定 CSS 變數名稱', variableNameInvalid: '變數名稱無效', setVaultImagePath: '請設定庫內圖片路徑', imageFileNotFound: '找不到圖片檔案', notAnImageFile: '不是圖片檔案', variableNotPublished: '變數尚未發布（請檢查模組開關）',
 		},
 		validation: { invalidPrefix: '前綴無效', invalidClassNames: '類別名稱無效', invalidCssVariableName: 'CSS 變數名稱無效（需以 -- 開頭，且只能包含英文字母、數字、連字符或底線）', invalidBackgroundImageValue: 'CSS background-image 值無效', duplicateVariableName: (count) => `另有 ${count} 條規則使用此變數名稱；後面的規則會覆寫前面的規則` },
 		diagnostics: {

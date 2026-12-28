@@ -606,3 +606,23 @@ body.sc-style-context-background-image.sc-style-context-background-image.sc-styl
 body.sc-style-context-background-image.sc-style-context-background-image.sc-style-context-active-tab-transparent .workspace-tab-header-container .workspace-tab-header.is-active::after {
 	box-shadow: none;
 }
+
+.sc-image-header {
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}
+
+.sc-image-header .setting-item-control {
+	margin-left: auto;
+}
+
+.sc-image-filter .setting-item-control,
+.sc-image-filter .sc-resource-filter-input {
+	min-width: 0;
+	max-width: 100%;
+	width: 100%;
+}
+
+.sc-set-background.is-active {
+	color: var(--interactive-accent);
+}

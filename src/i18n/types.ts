@@ -144,6 +144,9 @@ export interface Messages {
 			imageFileNotFound: string;
 			notAnImageFile: string;
 			variableNotPublished: string;
+			imageGuide: string;
+			setBackground: string;
+			currentBackground: string;
 			randomScope: string;
 			randomScopeAll: string;
 			randomScopeLightOnly: string;

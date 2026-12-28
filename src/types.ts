@@ -39,6 +39,8 @@ export interface ResourceRule {
 	id: string;
 	filePath: string;
 	variableName: string;
+	/** Only newly added rules may adopt a name on first image selection. */
+	autoNamePending?: boolean;
 	enabled: boolean;
 	/** Which random background pools include this image. Defaults to 'all'. */
 	randomScope?: RandomImageScope;

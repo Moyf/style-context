@@ -61,6 +61,8 @@ const en: Messages = {
 		buttons: { addPathRule: 'Add path rule', addImageVariable: 'Add image variable', deleteRule: 'Delete rule', refresh: 'Refresh', copySnapshot: 'Copy snapshot', randomBackgroundImageValue: 'Choose a random image variable', reset: 'Reset to default', resetAll: 'Reset all' },
 		tooltips: {
 			clickToCopy: (value) => `Click to copy: ${value}`,
+			imageGuide: 'Open the image variable manager above, add a variable and choose an image. Click the image icon next to the dice to set it as the background.',
+			setBackground: 'Set as background for the current mode', currentBackground: 'Current background',
 			resourceVariableEnabled: 'Enable or disable publishing this image variable', ruleDisabled: 'Rule disabled', randomScope: 'Which random background pools include this image', randomScopeAll: 'All modes', randomScopeLightOnly: 'Light only', randomScopeDarkOnly: 'Dark only', randomScopeNone: 'No random', setCssVariableName: 'Set a CSS variable name', variableNameInvalid: 'Variable name is invalid', setVaultImagePath: 'Set a vault image path', imageFileNotFound: 'Image file not found', notAnImageFile: 'Not an image file', variableNotPublished: 'Variable not published (check module toggle)',
 		},
 		validation: { invalidPrefix: 'Invalid prefix', invalidClassNames: 'Invalid class names', invalidCssVariableName: 'Invalid CSS variable name (must start with --, then only letters, digits, hyphens, or underscores)', invalidBackgroundImageValue: 'Invalid CSS background-image value', duplicateVariableName: (count) => `Used by ${count} other rule(s); later rules override earlier ones` },

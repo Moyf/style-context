@@ -4,6 +4,9 @@ import {
 	isValidBackgroundImageValue,
 	normalizeBackgroundImageValue,
 	pickRandomBackgroundImageValue,
+	nameNewImageVariable,
+	setImageVariableBackground,
+	suggestImageVariables,
 	randomScopeIcon,
 	randomizeBackgroundImageValue,
 	referencesImageVariable,
@@ -385,5 +388,74 @@ describe('randomizeBackgroundImageValue', () => {
 		// bare matching name references the variable just like var(--name).
 		expect(referencesImageVariable('--hero-image', variables)).toBe(true);
 		expect(referencesImageVariable(null, variables)).toBe(false);
+	});
+});
+
+describe('image variable setup', () => {
+	const fresh = (): ResourceRule => ({
+		id: 'new', enabled: false, filePath: '', variableName: '--image-3', autoNamePending: true,
+	});
+
+	it.each([
+		['bg-dust', '--bg-dust'],
+		['壁纸 bg-云dust 2', '--bg-dust-2'],
+		['中文', '--image-3'],
+		['123', '--image-3'],
+	])('uses the first basename %s only once', (basename, expected) => {
+		const rule = fresh();
+		nameNewImageVariable(DEFAULT_SETTINGS, rule, basename);
+		nameNewImageVariable(DEFAULT_SETTINGS, rule, 'later');
+		expect(rule.variableName).toBe(expected);
+	});
+
+	it('protects manual names, legacy defaults and nested references', () => {
+		const settings = structuredClone(DEFAULT_SETTINGS);
+		const manual = { ...fresh(), variableName: '--mine' };
+		const legacy = fresh();
+		delete legacy.autoNamePending;
+		nameNewImageVariable(settings, manual, 'dust');
+		nameNewImageVariable(settings, legacy, 'dust');
+		expect(manual.variableName).toBe('--mine');
+		expect(legacy.variableName).toBe('--image-3');
+		settings.backgroundImage.dark.imageValue = 'var(--other, var(--image-3))';
+		const referenced = fresh();
+		nameNewImageVariable(settings, referenced, 'dust');
+		expect(referenced.variableName).toBe('--image-3');
+	});
+
+	it('avoids collisions with rules and stored backgrounds', () => {
+		const settings = structuredClone(DEFAULT_SETTINGS);
+		settings.resourceRules = [{ ...fresh(), variableName: '--dust' }];
+		settings.backgroundImage.light.imageValue = 'var(--dust-2)';
+		const rule = fresh();
+		nameNewImageVariable(settings, rule, 'dust');
+		expect(rule.variableName).toBe('--dust-3');
+	});
+
+	it.each(['light', 'dark', 'global'] as const)('selects only the %s background', mode => {
+		const settings = structuredClone(DEFAULT_SETTINGS);
+		settings.resourceVariablesEnabled = false;
+		const bg = settings.backgroundImage;
+		bg.imageValue = 'var(--global)';
+		bg.light.imageValue = 'var(--light)';
+		bg.dark.imageValue = 'var(--dark)';
+		bg.perModeEnabled = mode !== 'global';
+		document.body.className = mode === 'light' ? 'theme-light' : 'theme-dark';
+		const rule = { ...fresh(), randomScope: 'none' as const };
+		setImageVariableBackground(settings, rule, document);
+		expect(rule.enabled && settings.resourceVariablesEnabled && bg.enabled).toBe(true);
+		expect(rule.randomScope).toBe('none');
+		expect([bg.imageValue, bg.light.imageValue, bg.dark.imageValue]).toEqual(
+			['global', 'light', 'dark'].map(key => key === mode ? 'var(--image-3)' : `var(--${key})`),
+		);
+	});
+
+	it('filters and deduplicates registered bare names without wrapping CSS twice', () => {
+		const rules = ['--dust', '--dust', '--matte', 'invalid'].map(variableName => ({ ...fresh(), variableName }));
+		expect(suggestImageVariables(rules, '')).toEqual(['--dust', '--matte']);
+		expect(suggestImageVariables(rules, 'var(--DU')).toEqual(['--dust']);
+		expect(suggestImageVariables(rules, 'var(--matte)')).toEqual(['--matte']);
+		expect(suggestImageVariables(rules, 'url(dust.png)')).toEqual([]);
+		expect(normalizeBackgroundImageValue('var(--dust)')).toBe('var(--dust)');
 	});
 });

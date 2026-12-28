@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+### Added
+
+- Set the current background directly from an image variable. Background fields now suggest registered variables. A first-use hint, filename suggestions and a separate filter row make setup easier.
+
 ### 🐛 Fixed
 
 - **Image variable path tracking**: Automatically update configured image-variable paths when a vault image file or containing folder is moved or renamed, then republish affected variables and refresh matching built-in backgrounds.

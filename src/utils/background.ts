@@ -213,3 +213,48 @@ export function randomizeBackgroundImageValue(
 	config.imageValue = value;
 	return value;
 }
+
+/** Consume the suggestion once, even if this file has no usable name. */
+export function nameNewImageVariable(
+	settings: StyleContextSettings,
+	rule: ResourceRule,
+	basename: string,
+): void {
+	if (!rule.autoNamePending) return;
+	delete rule.autoNamePending;
+	if (!/^--image-[0-9]+$/.test(rule.variableName)) return;
+
+	const bg = settings.backgroundImage;
+	const used = new Set(settings.resourceRules.filter(r => r !== rule).map(r => r.variableName));
+	// Keep references in inactive modes and compound CSS values intact too.
+	for (const config of [bg, bg.light, bg.dark]) {
+		for (const name of config.imageValue.match(/--[a-zA-Z_][a-zA-Z0-9_-]*/g) ?? []) {
+			used.add(name);
+		}
+	}
+	if (used.has(rule.variableName)) return;
+	const slug = basename.replace(/[^a-zA-Z0-9_]+/g, '-')
+		.replace(/^[0-9-]+|-+$/g, '');
+	if (!slug) return;
+	let name = `--${slug}`;
+	for (let n = 2; used.has(name); n++) name = `--${slug}-${n}`;
+	rule.variableName = name;
+}
+
+export function setImageVariableBackground(
+	settings: StyleContextSettings,
+	rule: ResourceRule,
+	target: Document,
+): void {
+	rule.enabled = true;
+	settings.resourceVariablesEnabled = true;
+	settings.backgroundImage.enabled = true;
+	resolveBackgroundImageConfig(settings.backgroundImage, target).imageValue =
+		normalizeBackgroundImageValue(rule.variableName);
+}
+
+export function suggestImageVariables(rules: readonly ResourceRule[], query: string): string[] {
+	const term = query.trim().toLowerCase().replace(/^var\(\s*/, '').replace(/\s*\)$/, '');
+	const names = rules.map(rule => rule.variableName);
+	return [...new Set(names.filter(name => isValidCssVarName(name) && name.toLowerCase().includes(term)))];
+}

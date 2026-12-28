@@ -26,6 +26,7 @@ import {
 import { ContextInspector } from '../services/ContextInspector';
 import { resolveBackgroundImageStyle } from '../services/BackgroundImageService';
 import { FolderSuggest } from '../ui/FolderSuggest';
+import { ImageVariableSuggest } from '../ui/ImageVariableSuggest';
 import { FileSuggest } from '../ui/FileSuggest';
 import { generateId } from '../utils/array';
 import {
@@ -40,6 +41,10 @@ import {
 	isValidBackgroundImageValue,
 	normalizeBackgroundImageValue,
 	pickRandomBackgroundImageValue,
+	nameNewImageVariable,
+	referencesImageVariable,
+	resolveBackgroundImageConfig,
+	setImageVariableBackground,
 	randomScopeIcon,
 	resolveBackgroundImageMode,
 	type RandomImageMode,
@@ -1010,11 +1015,13 @@ export class SettingsTab extends PluginSettingTab {
 								return;
 							}
 							this.clearInputError(text.inputEl);
+							if (config.imageValue === normalized) return;
 							config.imageValue = normalized;
 							this.refreshBackgroundImageValuePreview(mode, messages);
 							this.refreshBackgroundImagePreview(mode, messages);
 							await this.persistAndApplyBackgroundImage();
 						});
+					new ImageVariableSuggest(this.app, text.inputEl, () => this.plugin.settings.resourceRules);
 				});
 
 				setting.addExtraButton((button) =>
@@ -1297,6 +1304,14 @@ export class SettingsTab extends PluginSettingTab {
 				},
 			},
 			this.buildResourceListPage(messages),
+			{
+				name: '',
+				searchable: false,
+				visible: () => this.plugin.settings.resourceRules.length === 0,
+				render: setting => {
+					setting.setClass('sc-image-guide').setDesc(messages.settings.tooltips.imageGuide);
+				},
+			},
 		];
 		return {
 			type: 'group',
@@ -1305,11 +1320,6 @@ export class SettingsTab extends PluginSettingTab {
 		};
 	}
 
-	/**
-	 * The variable list as its own subpage: the toolbar (filter + add) on
-	 * top, then one row per rule. A subpage keeps the main tab short no
-	 * matter how many variables are registered.
-	 */
 	private buildResourceListPage(
 		messages: Messages,
 	): SettingGroupItem<ControlKey> {
@@ -1322,25 +1332,8 @@ export class SettingsTab extends PluginSettingTab {
 					name: '',
 					searchable: false,
 					render: (setting) => {
-						setting.settingEl.removeClass(
-							'sc-path-rule-row',
-							'sc-resource-rule-row',
-							'mod-toggle',
-						);
-						setting.setClass('sc-rule-toolbar');
-						// Filter sits on the left of the same row; the add button
-						// stays on the right. Filter lives in-memory only.
-						setting.addText((text) => {
-							text.setPlaceholder(
-								messages.settings.placeholders.filter,
-							)
-								.setValue(this.resourceFilter)
-								.onChange((value) => {
-									this.resourceFilter = value;
-									this.applyResourceFilter();
-								});
-							text.inputEl.addClass('sc-resource-filter-input');
-						});
+						setting.setHeading().setName(messages.settings.groups.localImageVariable);
+						setting.setClass('sc-image-header');
 						setting.addButton((button) => {
 							this.resourceAddButton = button;
 							if (this.resourceAdding) {
@@ -1362,6 +1355,7 @@ export class SettingsTab extends PluginSettingTab {
 										id: generateId('rr'),
 										filePath: '',
 										variableName: this.generateDefaultVarName(),
+										autoNamePending: true,
 										enabled: true,
 										randomScope: 'all',
 									};
@@ -1393,6 +1387,24 @@ export class SettingsTab extends PluginSettingTab {
 											?.focus();
 									}, 0);
 								});
+						});
+					},
+				},
+				{
+					name: '',
+					searchable: false,
+					render: setting => {
+						setting.setClass('sc-rule-toolbar').setClass('sc-image-filter');
+						setting.addText((text) => {
+							text.setPlaceholder(
+								messages.settings.placeholders.filter,
+							)
+								.setValue(this.resourceFilter)
+								.onChange((value) => {
+									this.resourceFilter = value;
+									this.applyResourceFilter();
+								});
+							text.inputEl.addClass('sc-resource-filter-input');
 						});
 					},
 				},
@@ -1485,21 +1497,43 @@ export class SettingsTab extends PluginSettingTab {
 				// apply the current filter immediately so a rebuild keeps it.
 				this.resourceRuleRowEls.set(rule.id, setting.settingEl);
 				this.applyResourceFilterToRow(rule, setting.settingEl);
+				let nameInput: TextComponent;
+				let backgroundButton: ExtraButtonComponent;
+				const target = this.app.workspace.containerEl.ownerDocument;
+				const refreshButton = () => {
+					const settings = this.plugin.settings;
+					const bg = settings.backgroundImage;
+					const current = bg.enabled && settings.resourceVariablesEnabled && rule.enabled &&
+						referencesImageVariable(resolveBackgroundImageConfig(bg, target).imageValue, [rule.variableName]);
+					backgroundButton.setIcon(current ? 'check-circle' : 'image')
+						.setTooltip(current ? messages.settings.tooltips.currentBackground : messages.settings.tooltips.setBackground);
+					backgroundButton.extraSettingsEl.toggleClass('is-active', current);
+					backgroundButton.extraSettingsEl.setAttribute('aria-pressed', String(current));
+				};
 				setting
 					.addText((text) => {
 						text.setPlaceholder(messages.settings.placeholders.vaultFilePath)
 							.setValue(rule.filePath)
 							.onChange(async (value) => {
+								if (rule.filePath === value) return;
 								rule.filePath = value;
+								const file = this.resolveResourceFile(value);
+								if (file && isImageFile(file) && rule.autoNamePending) {
+									nameNewImageVariable(this.plugin.settings, rule, file.basename);
+									nameInput.setValue(rule.variableName);
+								}
 								await this.persistAndApply();
+								refreshButton();
 								this.refreshRuleTile(rule);
 							});
 						new FileSuggest(this.app, text.inputEl);
 					})
 					.addText((text) => {
+						nameInput = text;
 						text.setPlaceholder(messages.settings.placeholders.cssVariable)
 							.setValue(rule.variableName)
 							.onChange(async (value) => {
+								delete rule.autoNamePending;
 								if (
 									value.trim().length === 0 ||
 									!isValidCssVarName(value)
@@ -1527,6 +1561,7 @@ export class SettingsTab extends PluginSettingTab {
 								}
 								rule.variableName = value;
 								await this.persistAndApply();
+								refreshButton();
 								this.refreshRuleTile(rule);
 							});
 					})
@@ -1534,6 +1569,7 @@ export class SettingsTab extends PluginSettingTab {
 						toggle.setValue(rule.enabled).onChange(async (value) => {
 							rule.enabled = value;
 							await this.persistAndApply();
+							refreshButton();
 							this.refreshRuleTile(rule);
 						});
 						setTooltip(
@@ -1584,6 +1620,33 @@ export class SettingsTab extends PluginSettingTab {
 								const rect = button.extraSettingsEl.getBoundingClientRect();
 								menu.showAtPosition({ x: rect.left, y: rect.bottom });
 							});
+					})
+					.addExtraButton(button => {
+						backgroundButton = button;
+						button.extraSettingsEl.addClass('sc-set-background');
+						refreshButton();
+						button.onClick(async () => {
+							const tips = messages.settings.tooltips;
+							const file = this.resolveResourceFile(rule.filePath);
+							if (!file || !isImageFile(file)) {
+								new Notice(!rule.filePath ? tips.setVaultImagePath : !file ? tips.imageFileNotFound : tips.notAnImageFile);
+								return;
+							}
+							const name = nameInput.getValue();
+							if (!isValidCssVarName(name)) {
+								new Notice(tips.variableNameInvalid);
+								return;
+							}
+							const duplicates = this.plugin.settings.resourceRules.filter(r => r !== rule && r.variableName === name);
+							if (duplicates.length) {
+								new Notice(messages.settings.validation.duplicateVariableName(duplicates.length));
+								return;
+							}
+							setImageVariableBackground(this.plugin.settings, rule, target);
+							await this.persistAndApply();
+							this.plugin.backgroundImageCtx.applyToDocumentNow(setting.settingEl.ownerDocument);
+							this.update();
+						});
 					})
 					.addExtraButton((button) =>
 						button
