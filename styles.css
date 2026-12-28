@@ -626,3 +626,18 @@ body.sc-style-context-background-image.sc-style-context-background-image.sc-styl
 .sc-set-background.is-active {
 	color: var(--interactive-accent);
 }
+
+.sc-image-header.sc-header-relocated {
+	display: none;
+}
+
+.setting-page-titlebar:has(.sc-image-add) {
+	flex-wrap: wrap;
+	height: auto;
+	gap: var(--size-4-2);
+}
+
+.setting-page-titlebar .sc-image-add {
+	margin-left: auto;
+	max-width: 100%;
+}

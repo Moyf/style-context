@@ -1388,6 +1388,21 @@ export class SettingsTab extends PluginSettingTab {
 									}, 0);
 								});
 						});
+						// Declarative pages have no title action API. Keep the heading
+						// as a fallback if the host changes its title bar markup.
+						const row = setting.settingEl;
+						const action = setting.controlEl.querySelector('button');
+						const frame = row.win.requestAnimationFrame(() => {
+							const title = row.closest('.setting-page')?.querySelector('.setting-page-titlebar');
+							if (!title || !action || !row.isConnected) return;
+							action.addClass('sc-image-add');
+							title.appendChild(action);
+							row.addClass('sc-header-relocated');
+						});
+						return () => {
+							row.win.cancelAnimationFrame(frame);
+							action?.remove();
+						};
 					},
 				},
 				{
