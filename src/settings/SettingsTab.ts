@@ -10,6 +10,7 @@ import {
 	type ExtraButtonComponent,
 	type ButtonComponent,
 	type SliderComponent,
+	type ToggleComponent,
 	type Setting,
 	type SettingDefinition,
 	type SettingDefinitionItem,
@@ -159,6 +160,7 @@ export class SettingsTab extends PluginSettingTab {
 	private rulePreviewTiles = new Map<string, HTMLElement>();
 	/** Resource rule rows keyed by rule id, for live filtering without a rebuild. */
 	private resourceRuleRowEls = new Map<string, HTMLElement>();
+	private refreshResourceRows = new Set<() => void>();
 	/** Path rule rows keyed by rule id, to focus a fresh row after adding. */
 	private pathRuleRowEls = new Map<string, HTMLElement>();
 	/**
@@ -508,6 +510,16 @@ export class SettingsTab extends PluginSettingTab {
 		};
 	}
 
+	/** Give the host a stable focus target before it rebuilds a deleted row. */
+	private updateAfterDelete(row: HTMLElement): void {
+		if (row.contains(row.ownerDocument.activeElement)) {
+			row.closest('.setting-page')?.querySelector<HTMLInputElement>(
+				'.sc-rule-toolbar .sc-resource-filter-input',
+			)?.focus({ preventScroll: true });
+		}
+		this.update();
+	}
+
 	private buildPathRuleRow(
 		messages: Messages,
 		rule: PathRule,
@@ -589,7 +601,7 @@ export class SettingsTab extends PluginSettingTab {
 										(r) => r.id !== rule.id,
 									);
 								await this.persistAndApply();
-								this.update();
+								this.updateAfterDelete(setting.settingEl);
 							}),
 					);
 
@@ -960,24 +972,6 @@ export class SettingsTab extends PluginSettingTab {
 		return background;
 	}
 
-	/**
-	 * Two-paragraph description: usage rules first, then the shuffle hint
-	 * as its own visually separated line.
-	 */
-	private renderBackgroundImageValueDesc(
-		setting: Setting,
-		messages: Messages,
-	): void {
-		const descEl = setting.descEl;
-		descEl.empty();
-		descEl.appendText(messages.settings.descriptions.backgroundImageValue);
-		const shuffleLine = descEl.createDiv();
-		shuffleLine.addClass('sc-background-image-shuffle-hint');
-		shuffleLine.appendText(
-			messages.settings.descriptions.backgroundImageShuffleHint,
-		);
-	}
-
 	private buildBackgroundImageValueRow(
 		messages: Messages,
 		mode: BackgroundImageMode,
@@ -993,7 +987,7 @@ export class SettingsTab extends PluginSettingTab {
 					: background.perModeEnabled;
 			},
 			render: (setting) => {
-				this.renderBackgroundImageValueDesc(setting, messages);
+				setting.setDesc(messages.settings.descriptions.backgroundImageValue);
 				const config = this.backgroundImageConfig(mode);
 				let variableText: TextComponent | null = null;
 				setting.setClass('sc-background-image-value-row');
@@ -1514,6 +1508,7 @@ export class SettingsTab extends PluginSettingTab {
 				this.applyResourceFilterToRow(rule, setting.settingEl);
 				let nameInput: TextComponent;
 				let backgroundButton: ExtraButtonComponent;
+				let enabledToggle: ToggleComponent;
 				const target = this.app.workspace.containerEl.ownerDocument;
 				const refreshButton = () => {
 					const settings = this.plugin.settings;
@@ -1581,6 +1576,7 @@ export class SettingsTab extends PluginSettingTab {
 							});
 					})
 					.addToggle((toggle) => {
+						enabledToggle = toggle;
 						toggle.setValue(rule.enabled).onChange(async (value) => {
 							rule.enabled = value;
 							await this.persistAndApply();
@@ -1660,7 +1656,9 @@ export class SettingsTab extends PluginSettingTab {
 							setImageVariableBackground(this.plugin.settings, rule, target);
 							await this.persistAndApply();
 							this.plugin.backgroundImageCtx.applyToDocumentNow(setting.settingEl.ownerDocument);
-							this.update();
+							// Rebuilding restores focus to the row's first input,
+							// which opens FileSuggest and loses the button and scroll position.
+							for (const refresh of this.refreshResourceRows) refresh();
 						});
 					})
 					.addExtraButton((button) =>
@@ -1673,7 +1671,7 @@ export class SettingsTab extends PluginSettingTab {
 										(r) => r.id !== rule.id,
 									);
 								await this.persistAndApply();
-								this.update();
+								this.updateAfterDelete(setting.settingEl);
 							}),
 					);
 
@@ -1685,9 +1683,16 @@ export class SettingsTab extends PluginSettingTab {
 				tile.setAttribute('data-rule-id', rule.id);
 				setting.controlEl.prepend(tile);
 				this.rulePreviewTiles.set(rule.id, tile);
+				const refreshRow = () => {
+					enabledToggle.setValue(rule.enabled);
+					refreshButton();
+					this.refreshRuleTile(rule);
+				};
+				this.refreshResourceRows.add(refreshRow);
 				this.refreshRuleTile(rule);
 
 				return () => {
+					this.refreshResourceRows.delete(refreshRow);
 					this.rulePreviewTiles.delete(rule.id);
 					this.resourceRuleRowEls.delete(rule.id);
 				};

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🐛 Fixed
 
+- Setting an image variable as the background keeps focus and scroll position. Deleting a focused rule no longer opens path suggestions.
+
 - **Image variable path tracking**: Automatically update configured image-variable paths when a vault image file or containing folder is moved or renamed, then republish affected variables and refresh matching built-in backgrounds.
 
 <details>
