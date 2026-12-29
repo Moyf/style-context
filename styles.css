@@ -96,6 +96,7 @@ html body.sc-style-context-background-image.sc-style-context-background-image:is
 html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) .workspace-split .workspace-leaf-content,
 html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) .workspace-split.mod-root .workspace-leaf-content,
 html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) .markdown-source-view,
+html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) :where(.workspace-split.mod-root .workspace-tab-container > .workspace-leaf > .workspace-leaf-content[data-type="markdown"] > .view-content) > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller,
 html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) .markdown-reading-view,
 html body.sc-style-context-background-image.sc-style-context-background-image:is(.theme-light, .theme-dark) .markdown-preview-view {
 	background-color: transparent;

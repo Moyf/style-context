@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+### 🐛 Fixed
+
+- **Markdown editor background** — Themes such as Frontlight E Ink Reader could hide the background image behind an opaque scrolling area. The main Markdown editor now lets the image show through while backgrounds are enabled. Embedded editors, sidebars and Canvas keep their own backgrounds.
+
+<details>
+<summary>中文说明（点击展开）</summary>
+
+### 🐛 修复
+
+- **Markdown 编辑区背景**：修复 Frontlight E Ink Reader 等主题的滚动区域遮住背景图片的问题。启用背景图片时，Markdown 主编辑区的滚动层会变为透明。嵌入编辑器、侧栏和 Canvas 保留原有背景。
+
+</details>
+
+---
+
 ## [0.7.0] - 2026-12-29
 ### 🚀 Added
 
