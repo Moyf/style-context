@@ -8,22 +8,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
-### Added
+### 🚀 Added
 
-- Set the current background directly from an image variable. Background fields now suggest registered variables. A first-use hint, filename suggestions and a separate filter row make setup easier.
+- **First background** — When the image list is empty, Settings shows how to add your first variable and use it as the background.
+- **One-click backgrounds** — Click the image icon beside the dice to apply a variable and see which one is active. With separate light and dark backgrounds enabled, only the current mode changes.
+- **Filename suggestions** — Selecting `bg-dust.png` for a new variable suggests `--bg-dust`. Name collisions get a numeric suffix. Custom names, existing references and defaults without a usable filename stay intact.
+- **Image value autocomplete** — Choose a registered variable by name with the mouse or keyboard. The field inserts `var(--image)` automatically and still accepts CSS image values and URLs.
 
 ### 🐛 Fixed
 
-- Setting an image variable as the background keeps focus and scroll position. Deleting a focused rule no longer opens path suggestions.
+- **Focus and scrolling** — Applying a background keeps the button focused and the list in place. Deleting a focused rule no longer opens path suggestions.
+- **Image paths** — Moving or renaming an image or its parent folder now updates the variable path and refreshes backgrounds that use it.
 
-- **Image variable path tracking**: Automatically update configured image-variable paths when a vault image file or containing folder is moved or renamed, then republish affected variables and refresh matching built-in backgrounds.
+### ⚡ Changed
+
+- **Image manager** — The add button now sits in the title bar, leaving a full row for filtering on narrow screens. The global, light and dark image fields share shorter instructions.
 
 <details>
 <summary>中文说明（点击展开）</summary>
 
+### 🚀 新增
+
+- **首次设置背景**：还没有图片变量时，设置页会引导你添加第一个变量并设为背景。
+- **一键设置背景**：点击骰子旁的图片图标即可应用背景，当前使用的变量会显示勾选标记。开启亮暗模式独立设置后，只更改当前模式的背景。
+- **按文件名自动命名**：新建变量后选择 `bg-dust.png`，默认名称会变成 `--bg-dust`。重名时自动添加数字后缀，手动命名和已有引用会保留，文件名没有可用字符时沿用默认名。
+- **图片值自动补全**：可用鼠标或键盘选择已注册的变量名，选中后自动填入 `var(--image)`。仍可直接输入 CSS 图片值和 URL。
+
 ### 🐛 修复
 
-- **图片变量路径跟踪**：在仓库内移动或重命名图片文件及其上层文件夹时，自动更新已配置的图片变量路径，并重新发布受影响变量、刷新匹配的内置背景。
+- **焦点和滚动位置**：设置背景后，焦点留在按钮上，列表位置保持不变。删除已聚焦的规则时也不会再弹出路径建议。
+- **图片变量路径跟踪**：移动或重命名库内图片及其上层文件夹时，自动更新变量路径并刷新引用该变量的背景。
+
+### ⚡ 变更
+
+- **图片变量管理**：添加按钮移到标题栏，过滤框独占一行，窄屏下也有足够的输入空间。全局、亮色和暗色图片值的说明同步精简。
 
 </details>
 
