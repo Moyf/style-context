@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.7.0] - 2026-12-29
 ### 🚀 Added
 
 - **First background** — When the image list is empty, Settings shows how to add your first variable and use it as the background.
