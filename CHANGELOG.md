@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [0.7.1] - 2026-12-29
 ### 🐛 Fixed
 
 - **Markdown editor background** — Themes such as Frontlight E Ink Reader could hide the background image behind an opaque scrolling area. The main Markdown editor now lets the image show through while backgrounds are enabled. Embedded editors, sidebars and Canvas keep their own backgrounds.
